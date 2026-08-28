@@ -28,7 +28,7 @@ on:
         description: Agent profile to run
         required: false
         type: string
-        default: engineer
+        default: luce
 
 env:
   # The login whose assignment starts a run. The app reads this line to know
@@ -59,19 +59,14 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Select the model for the profile
-        # community-profiles' engineer declares no model; pi reads its default
-        # from its own settings file, so set it there before the action runs.
-        run: |
-          mkdir -p ~/.pi/agent
-          printf '{"defaultProvider":"openai","defaultModel":"gpt-5.6-sol"}\n' > ~/.pi/agent/settings.json
-
       - uses: ai-outfitter/actions@v1
         id: agent
         with:
-          agent: ${{ inputs.profile || 'engineer' }}
-          source: ai-outfitter/community-profiles
-          source-ref: v1.4.0
+          # No `source`: the action resolves the organization catalog
+          # (`<owner>/.agents`), which declares the model provider the profile
+          # names. `luce` is the resident charter: implement what is assigned,
+          # review formally, never merge.
+          agent: ${{ inputs.profile || 'luce' }}
           git-user-name: github-actions[bot]
           git-user-email: 41898282+github-actions[bot]@users.noreply.github.com
           prompt: |
@@ -132,17 +127,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Select the model for the profile
-        run: |
-          mkdir -p ~/.pi/agent
-          printf '{"defaultProvider":"openai","defaultModel":"gpt-5.6-sol"}\n' > ~/.pi/agent/settings.json
-
       - uses: ai-outfitter/actions@v1
         id: reviewer
         with:
-          agent: engineer
-          source: ai-outfitter/community-profiles
-          source-ref: v1.4.0
+          agent: luce
           prompt: |
             You are the adversarial reviewer for pull request
             #${{ needs.implement.outputs.pr_number }} in ${{ github.repository }}.
