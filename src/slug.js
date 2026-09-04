@@ -1,8 +1,7 @@
 // Turn a title into a URL slug.
-export function slugify(title) {
-  return title
-    .toLowerCase()
+export function slugify(title, { lowercase = true } = {}) {
+  return (lowercase ? title.toLowerCase() : title)
     .trim()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(lowercase ? /[^a-z0-9]+/g : /[^a-zA-Z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
